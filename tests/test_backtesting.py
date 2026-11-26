@@ -1,6 +1,6 @@
 import pandas as pd
 
-from crypto_agent.backtesting import run_backtest
+from crypto_agent.backtesting import run_backtest, calculate_max_drawdown
 
 def test_buy_and_sell_with_fees():
     df = pd.DataFrame({
@@ -43,3 +43,30 @@ def test_open_position_final_value():
     assert result["final_value"] == 1098.90
     assert result["profit_loss"] == 98.90
     assert len(result["trades"]) == 1
+
+
+def test_calculate_max_drawdown():
+    equity_curve = [
+        {"portfolio_value": 10000},
+        {"portfolio_value": 11000},
+        {"portfolio_value": 9000},
+        {"portfolio_value": 9500},
+        {"portfolio_value": 10500}
+    ]
+
+    result = calculate_max_drawdown(equity_curve)
+
+    assert result == 18.18
+
+
+def test_max_drawdown_without_loss():
+    equity_curve = [
+        {"portfolio_value": 10000},
+        {"portfolio_value": 10500},
+        {"portfolio_value": 11000},
+        {"portfolio_value": 12000}
+    ]
+
+    result = calculate_max_drawdown(equity_curve)
+
+    assert result == 0.0

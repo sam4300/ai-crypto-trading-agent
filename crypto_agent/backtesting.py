@@ -1,6 +1,18 @@
 
 import pandas as pd
 
+def calculate_max_drawdown(equity_curve: list[dict]) -> float:
+    """calculate the maximum percentage decline from a previous peak"""
+    equity_df = pd.DataFrame(equity_curve)
+    values = equity_df["portfolio_value"]
+    running_peak = values.cummax()
+    drawdown_pct = (values - running_peak)/running_peak * 100
+    max_drawdown = - drawdown_pct.min()
+    return round(max_drawdown, 2)
+
+
+
+
 
 def run_backtest(
     df: pd.DataFrame,
@@ -11,6 +23,13 @@ def run_backtest(
     cash = initial_cash
     btc = 0.0
     trades = []
+
+    equity_curve = [{
+        "timestamp": df["timestamp"].iloc[0],
+        "portfolio_value": initial_cash
+    }]
+
+
 
     for i in range(1, len(df)):
 
@@ -39,11 +58,19 @@ def run_backtest(
                 "timestamp": df["timestamp"].iloc[i]
             })
 
+        equity_curve.append({
+            "timestamp":df["timestamp"].iloc[i],
+            "portfolio_value": cash + btc * df["close"].iloc[i]
+        })
+
     final_value = cash + btc * df["close"].iloc[-1]
+    max_drawdown_pct = calculate_max_drawdown(equity_curve=equity_curve)
 
     return {
         "initial_cash": initial_cash,
         "final_value": round(final_value, 2),
         "profit_loss": round(final_value - initial_cash, 2),
-        "trades": trades
+        "trades": trades,
+        "equity_curve": equity_curve,
+        "max_drawdown_pct": max_drawdown_pct
     }

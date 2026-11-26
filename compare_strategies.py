@@ -22,6 +22,8 @@ def main():
         print(f"Final value: {result['final_value']:,.2f} USDT")
         print(f"Profit/Loss: {result['profit_loss']:,.2f} USDT")
         print(f"Transactions: {len(result['trades'])}")
+        print(f"Recorded portfolio values: {len(result['equity_curve'])}")
+        print(f"Max drawdown: {result['max_drawdown_pct']:.2f}%")
 
     initial_cash = 10000.00
     fee_rate = 0.001
