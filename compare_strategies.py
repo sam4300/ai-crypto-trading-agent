@@ -24,6 +24,9 @@ def main():
         print(f"Transactions: {len(result['trades'])}")
         print(f"Recorded portfolio values: {len(result['equity_curve'])}")
         print(f"Max drawdown: {result['max_drawdown_pct']:.2f}%")
+        print(f"Completed trades: {result['completed_trades']}")
+        print(f"Winning trades: {result['winning_trades']}")
+        print(f"Win rate: {result['win_rate_pct']:.2f}%")
 
     initial_cash = 10000.00
     fee_rate = 0.001

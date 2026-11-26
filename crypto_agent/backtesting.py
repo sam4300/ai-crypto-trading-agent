@@ -23,6 +23,8 @@ def run_backtest(
     cash = initial_cash
     btc = 0.0
     trades = []
+    entry_cash = None
+    trade_pnls = []
 
     equity_curve = [{
         "timestamp": df["timestamp"].iloc[0],
@@ -37,6 +39,7 @@ def run_backtest(
         price = df["open"].iloc[i]
 
         if signal == "BUY" and btc == 0 and cash > 0:
+            entry_cash = cash
 
             btc = (cash * (1 - fee_rate)) / price
             cash = 0.0
@@ -51,6 +54,9 @@ def run_backtest(
 
             cash = btc * price * (1 - fee_rate)
             btc = 0.0
+            trade_profit = cash - entry_cash
+            trade_pnls.append(trade_profit)
+            entry_cash = None
 
             trades.append({
                 "action": "SELL",
@@ -66,11 +72,23 @@ def run_backtest(
     final_value = cash + btc * df["close"].iloc[-1]
     max_drawdown_pct = calculate_max_drawdown(equity_curve=equity_curve)
 
+    winning_trades = sum(pnl > 0 for pnl in trade_pnls)
+    completed_trades = len(trade_pnls)
+
+    win_rate_pct = (
+        winning_trades/ completed_trades * 100
+        if completed_trades > 0
+        else 0.0
+    )
+
     return {
         "initial_cash": initial_cash,
         "final_value": round(final_value, 2),
         "profit_loss": round(final_value - initial_cash, 2),
         "trades": trades,
         "equity_curve": equity_curve,
-        "max_drawdown_pct": max_drawdown_pct
+        "max_drawdown_pct": max_drawdown_pct,
+        "completed_trades": completed_trades,
+        "winning_trades": winning_trades,
+        "win_rate_pct": round(win_rate_pct, 2)
     }

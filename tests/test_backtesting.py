@@ -70,3 +70,20 @@ def test_max_drawdown_without_loss():
     result = calculate_max_drawdown(equity_curve)
 
     assert result == 0.0
+
+
+def test_win_rate_with_profitable_trade():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range(
+            "2026-01-01", periods=4, freq="h"
+        ),
+        "open": [100, 100, 100, 120],
+        "close": [100, 100, 100, 120],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.001)
+
+    assert result["completed_trades"] == 1
+    assert result["winning_trades"] == 1
+    assert result["win_rate_pct"] == 100.0
