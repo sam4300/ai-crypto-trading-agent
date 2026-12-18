@@ -87,3 +87,97 @@ def test_win_rate_with_profitable_trade():
     assert result["completed_trades"] == 1
     assert result["winning_trades"] == 1
     assert result["win_rate_pct"] == 100.0
+
+
+
+def test_win_rate_with_losing_trade():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range(
+            "2026-01-01", periods=4, freq="h"
+        ),
+        "open": [100, 100, 100, 90],
+        "close": [100, 100, 100, 90],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.001)
+
+    assert result["completed_trades"] == 1
+    assert result["winning_trades"] == 0
+    assert result["win_rate_pct"] == 0.0
+
+
+def test_win_rate_with_open_position():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range(
+            "2026-01-01", periods=3, freq="h"
+        ),
+        "open": [100, 100, 110],
+        "close": [100, 110, 115],
+        "signal": ["BUY", "HOLD", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.001)
+
+    assert len(result["trades"]) == 1
+    assert result["completed_trades"] == 0
+    assert result["winning_trades"] == 0
+    assert result["win_rate_pct"] == 0.0
+
+
+
+def test_profit_factor_with_wins_and_losses():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=8, freq="h"),
+        "open": [100, 100, 110, 120, 110, 100, 90, 80],
+        "close": [100, 100, 110, 120, 110, 100, 90, 80],
+        "signal": [
+            "BUY", "HOLD", "SELL", "HOLD",
+            "BUY", "HOLD", "SELL", "HOLD"
+        ]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["completed_trades"] == 2
+    assert result["winning_trades"] == 1
+    assert result["profit_factor"] == 0.83
+
+
+def test_profit_factor_only_winning_trades():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=4, freq="h"),
+        "open": [100, 100, 110, 120],
+        "close": [100, 100, 110, 120],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["profit_factor"] == float("inf")
+
+
+def test_profit_factor_only_losing_trades():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=4, freq="h"),
+        "open": [100, 100, 100, 90],
+        "close": [100, 100, 100, 90],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["profit_factor"] == 0.0
+
+
+def test_profit_factor_without_trades():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=3, freq="h"),
+        "open": [100, 110, 120],
+        "close": [100, 110, 120],
+        "signal": ["HOLD", "HOLD", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["profit_factor"] is None

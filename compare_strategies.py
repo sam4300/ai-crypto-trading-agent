@@ -27,6 +27,14 @@ def main():
         print(f"Completed trades: {result['completed_trades']}")
         print(f"Winning trades: {result['winning_trades']}")
         print(f"Win rate: {result['win_rate_pct']:.2f}%")
+        print(f"Average winning trade: {result['average_win']:,.2f} USDT")
+        print(f"Average losing trade:{result['average_loss']:,.2f} USDT")
+        pf = result['profit_factor']
+        if pf is not None:
+            print(f"Profit factor: {pf:.2f}")
+        else:
+            print("Profit factor: N/A")
+
 
     initial_cash = 10000.00
     fee_rate = 0.001

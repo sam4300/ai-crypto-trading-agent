@@ -81,6 +81,31 @@ def run_backtest(
         else 0.0
     )
 
+    winning_pnls = [pnl for pnl in trade_pnls if pnl > 0]
+    losing_pnl = [pnl for pnl in trade_pnls if pnl < 0]
+
+    average_win = (
+        sum(winning_pnls)/len(winning_pnls)
+        if winning_pnls
+        else 0.0
+    )
+
+    average_loss = (
+        abs(sum(losing_pnl)/len(losing_pnl))
+        if losing_pnl
+        else 0.0
+    )
+# calculating profit factor
+    gross_profit = sum(winning_pnls)
+    gross_loss = abs(sum(losing_pnl))
+
+    if gross_loss > 0:
+        profit_factor = gross_profit/gross_loss
+    elif gross_profit > 0:
+        profit_factor = float("inf")
+    else:
+        profit_factor = None
+
     return {
         "initial_cash": initial_cash,
         "final_value": round(final_value, 2),
@@ -90,5 +115,8 @@ def run_backtest(
         "max_drawdown_pct": max_drawdown_pct,
         "completed_trades": completed_trades,
         "winning_trades": winning_trades,
-        "win_rate_pct": round(win_rate_pct, 2)
+        "win_rate_pct": round(win_rate_pct, 2),
+        "average_win": round(average_win,2),
+        "average_loss": round(average_loss,2),
+        "profit_factor": round(profit_factor, 2) if profit_factor is not None else None
     }
