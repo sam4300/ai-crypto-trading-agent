@@ -35,6 +35,8 @@ def main():
         else:
             print("Profit factor: N/A")
 
+        print(f"Total return: {result['total_return_pct']:+.2f}%")
+
 
     initial_cash = 10000.00
     fee_rate = 0.001
@@ -49,10 +51,13 @@ def main():
     buy_hold_final = btc_bought * final_price
 
     buy_hold_profit = buy_hold_final - initial_cash
+    buy_hold_return_pct = buy_hold_profit / initial_cash * 100
 
     print("\nBUY AND HOLD")
     print(f"Final value: {buy_hold_final:,.2f} USDT")
     print(f"Profit/Loss: {buy_hold_profit:,.2f} USDT")
+    print(f"Total return: {buy_hold_return_pct:+.2f}%")
+
     print("Transactions: 1")
 
 if __name__ == "__main__":

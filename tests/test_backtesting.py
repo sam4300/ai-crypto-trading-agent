@@ -181,3 +181,45 @@ def test_profit_factor_without_trades():
     result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
 
     assert result["profit_factor"] is None
+
+
+def test_total_return_with_profit():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=4, freq="h"),
+        "open": [100, 100, 110, 120],
+        "close": [100, 100, 110, 120],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["final_value"] == 1200.0
+    assert result["total_return_pct"] == 20.0
+
+
+def test_total_return_with_loss():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=4, freq="h"),
+        "open": [100, 100, 100, 90],
+        "close": [100, 100, 100, 90],
+        "signal": ["BUY", "HOLD", "SELL", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["final_value"] == 900.0
+    assert result["total_return_pct"] == -10.0
+
+
+def test_total_return_without_trades():
+    df = pd.DataFrame({
+        "timestamp": pd.date_range("2026-01-01", periods=3, freq="h"),
+        "open": [100, 110, 120],
+        "close": [100, 110, 120],
+        "signal": ["HOLD", "HOLD", "HOLD"]
+    })
+
+    result = run_backtest(df, initial_cash=1000, fee_rate=0.0)
+
+    assert result["final_value"] == 1000.0
+    assert result["total_return_pct"] == 0.0

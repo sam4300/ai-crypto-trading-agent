@@ -10,10 +10,6 @@ def calculate_max_drawdown(equity_curve: list[dict]) -> float:
     max_drawdown = - drawdown_pct.min()
     return round(max_drawdown, 2)
 
-
-
-
-
 def run_backtest(
     df: pd.DataFrame,
     initial_cash: float = 10000.0,
@@ -70,6 +66,7 @@ def run_backtest(
         })
 
     final_value = cash + btc * df["close"].iloc[-1]
+    total_return_pct = (final_value - initial_cash)/initial_cash * 100
     max_drawdown_pct = calculate_max_drawdown(equity_curve=equity_curve)
 
     winning_trades = sum(pnl > 0 for pnl in trade_pnls)
@@ -81,6 +78,7 @@ def run_backtest(
         else 0.0
     )
 
+# calculate average win and average loss
     winning_pnls = [pnl for pnl in trade_pnls if pnl > 0]
     losing_pnl = [pnl for pnl in trade_pnls if pnl < 0]
 
@@ -118,5 +116,6 @@ def run_backtest(
         "win_rate_pct": round(win_rate_pct, 2),
         "average_win": round(average_win,2),
         "average_loss": round(average_loss,2),
-        "profit_factor": round(profit_factor, 2) if profit_factor is not None else None
+        "profit_factor": round(profit_factor, 2) if profit_factor is not None else None,
+        "total_return_pct": round(total_return_pct,2),
     }
